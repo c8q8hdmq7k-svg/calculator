@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Calculadora Trigonométrica</title>
+
+<style>
+
+body{
+background:#101010;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+.container{
+display:flex;
+justify-content:center;
+gap:40px;
+margin-top:30px;
+}
+
+.calc{
+background:#1f1f1f;
+padding:20px;
+border-radius:10px;
+width:330px;
+}
+
+#display{
+width:290px;
+height:45px;
+font-size:22px;
+text-align:right;
+margin-bottom:10px;
+}
+
+button{
+width:70px;
+height:40px;
+margin:3px;
+font-size:16px;
+cursor:pointer;
+}
+
+canvas{
+background:white;
+border-radius:10px;
+}
+
+.info{
+margin-top:10px;
+font-size:16px;
+text-align:left;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Calculadora Científica Trigonométrica</h1>
+
+<div class="container">
+
+<div class="calc">
+
+<input id="display">
+
+<br>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('/')">÷</button>
+
+<br>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('*')">×</button>
+
+<br>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('-')">−</button>
+
+<br>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button onclick="calcular()">=</button>
+<button onclick="add('+')">+</button>
+
+<br>
+
+<button onclick="raiz()">√</button>
+<button onclick="add(Math.PI)">π</button>
+<button onclick="limpar()">C</button>
+
+<br>
+
+<button onclick="trig('sen')">sen</button>
+<button onclick="trig('cos')">cos</button>
+<button onclick="trig('tg')">tg</button>
+
+<div class="info" id="resultado"></div>
+
+</div>
+
+<canvas id="circulo" width="360" height="360"></canvas>
+
+</div>
+
+<script>
+
+function add(v){
+document.getElementById("display").value+=v
+}
+
+function calcular(){
+let v=document.getElementById("display").value
+document.getElementById("display").value=eval(v)
+}
+
+function limpar(){
+document.getElementById("display").value=""
+document.getElementById("resultado").innerHTML=""
+desenhar(0)
+}
+
+function raiz(){
+let v=document.getElementById("display").value
+document.getElementById("display").value=Math.sqrt(v)
+}
+
+const tabelaRad={
+30:"π/6",
+45:"π/4",
+60:"π/3",
+90:"π/2",
+120:"2π/3",
+135:"3π/4",
+150:"5π/6",
+180:"π",
+210:"7π/6",
+225:"5π/4",
+240:"4π/3",
+270:"3π/2",
+300:"5π/3",
+315:"7π/4",
+330:"11π/6",
+360:"2π"
+}
+
+const tabelaTrig={
+30:{sen:"1/2",cos:"√3/2",tg:"√3/3"},
+45:{sen:"√2/2",cos:"√2/2",tg:"1"},
+60:{sen:"√3/2",cos:"1/2",tg:"√3"}
+}
+
+function quadrante(a){
+
+a=a%360
+
+if(a>0 && a<90) return "1º quadrante"
+if(a>90 && a<180) return "2º quadrante"
+if(a>180 && a<270) return "3º quadrante"
+if(a>270 && a<360) return "4º quadrante"
+
+return "sobre um eixo"
+
+}
+
+function trig(tipo){
+
+let ang=parseFloat(document.getElementById("display").value)
+
+if(isNaN(ang)) return
+
+let rad=ang*Math.PI/180
+
+let sen=Math.sin(rad)
+let cos=Math.cos(rad)
+let tg=Math.tan(rad)
+
+let texto=""
+
+texto+="Ângulo: "+ang+"°<br>"
+texto+="Radiano: "+(tabelaRad[ang]||rad.toFixed(4))+"<br>"
+texto+="Quadrante: "+quadrante(ang)+"<br><br>"
+
+texto+="Coordenadas do ponto<br>"
+texto+="(cosθ , senθ) = ("+cos.toFixed(4)+" , "+sen.toFixed(4)+")<br><br>"
+
+if(tipo==="sen") texto+="senθ ≈ "+sen.toFixed(4)+"<br>"
+if(tipo==="cos") texto+="cosθ ≈ "+cos.toFixed(4)+"<br>"
+if(tipo==="tg") texto+="tgθ ≈ "+tg.toFixed(4)+"<br>"
+
+if(tabelaTrig[ang]){
+
+texto+="<br>VALOR TABELADO<br>"
+texto+=tipo+" = "+tabelaTrig[ang][tipo]
+
+}
+
+document.getElementById("resultado").innerHTML=texto
+
+desenhar(ang)
+
+}
+
+function desenhar(a){
+
+let c=document.getElementById("circulo")
+let ctx=c.getContext("2d")
+
+ctx.clearRect(0,0,360,360)
+
+let cx=180
+let cy=180
+let r=150
+
+ctx.beginPath()
+ctx.arc(cx,cy,r,0,2*Math.PI)
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(cx-r,cy)
+ctx.lineTo(cx+r,cy)
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(cx,cy-r)
+ctx.lineTo(cx,cy+r)
+ctx.stroke()
+
+let angulos=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330]
+
+angulos.forEach(a2=>{
+
+let rad=a2*Math.PI/180
+
+let x=cx+r*Math.cos(rad)
+let y=cy-r*Math.sin(rad)
+
+ctx.fillText(a2+"°",x-10,y)
+
+})
+
+let rad=a*Math.PI/180
+
+let x=cx+r*Math.cos(rad)
+let y=cy-r*Math.sin(rad)
+
+ctx.beginPath()
+ctx.moveTo(cx,cy)
+ctx.lineTo(x,y)
+ctx.stroke()
+
+ctx.beginPath()
+ctx.arc(x,y,6,0,2*Math.PI)
+ctx.fill()
+
+ctx.fillText("("+Math.cos(rad).toFixed(2)+","+Math.sin(rad).toFixed(2)+")",x+10,y)
+
+}
+
+desenhar(0)
+
+</script>
+
+</body>
+</html>
